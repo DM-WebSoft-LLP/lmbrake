@@ -88,6 +88,7 @@ Part of DM WebSoft's **production-safety pods for AI**:
 | 🧾 [MCP Shield](https://github.com/DM-WebSoft-LLP/mcp-shield) | A governance gateway for MCP servers |
 | ⚡ [lmbrake](https://github.com/DM-WebSoft-LLP/lmbrake) | A semantic cache that cuts LLM cost and latency |
 | 🔒 [piiguard](https://github.com/DM-WebSoft-LLP/piiguard) | Detect and redact PII before it reaches an LLM |
+| ❓ [abstain](https://github.com/DM-WebSoft-LLP/abstain) | Detect hallucinations by self-consistency and abstain when unsure |
 
 ## Using lmbrake in your project? Add the badge
 
