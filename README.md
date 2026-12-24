@@ -72,6 +72,18 @@ SemanticCache(embedder=MySentenceEmbedder(), threshold=0.9)
 
 sentence-transformers, OpenAI, Voyage, or your own service all drop in.
 
+## Persistence
+
+A warm cache is worth keeping across restarts. Save it to disk and load it back:
+
+```python
+cache.save("cache.json")
+cache = SemanticCache.load("cache.json")   # entries, vectors and config restored
+```
+
+`to_dict()` / `load_dict()` are also exposed if you want to store the cache in a
+database or key-value store instead of a file.
+
 ## Honest limits
 
 A semantic cache trades a little accuracy for a lot of cost: too low a threshold serves a *near* answer as if it were exact. Set `threshold` conservatively for anything where a wrong-but-close answer matters, keep a short `ttl` for data that changes, and do not cache personalized or permission-scoped responses across users. The lexical default is a floor on quality, not a semantic model.

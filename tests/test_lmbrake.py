@@ -87,3 +87,17 @@ def test_stats_hit_rate():
 
 def test_normalize():
     assert normalize("  Hello   WORLD ") == "hello world"
+
+
+def test_persistence_roundtrip(tmp_path):
+    c = SemanticCache(threshold=0.83)
+    c.set("What is your refund policy?", "30 days.")
+    c.set("What are your business hours?", "9 to 6.")
+    path = str(tmp_path / "cache.json")
+    c.save(path)
+
+    loaded = SemanticCache.load(path)
+    assert len(loaded) == 2
+    assert loaded.get("What is your refund policy?") == "30 days."
+    # semantic hit still works after reload
+    assert loaded.lookup("Tell me the refund policy").response == "30 days."

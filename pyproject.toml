@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lmbrake"
-version = "0.1.0"
+version = "0.2.0"
 description = "A semantic cache for LLM calls: reuse answers to similar prompts to cut tokens, cost and latency. Zero-key, zero-dependency, with a hit-rate and savings report."
 readme = "README.md"
 requires-python = ">=3.9"

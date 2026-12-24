@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
 from typing import Callable, List, Optional
@@ -139,6 +140,53 @@ class SemanticCache:
             return response
 
         return cached
+
+    # -- persistence ------------------------------------------------------
+
+    def to_dict(self) -> dict:
+        """Serialize the cache (entries + config) to a plain dict."""
+        return {
+            "version": 1,
+            "threshold": self.threshold,
+            "max_size": self.max_size,
+            "ttl": self.ttl,
+            "entries": [
+                {
+                    "prompt": e.prompt,
+                    "vector": e.vector,
+                    "response": e.response,
+                    "created": e.created,
+                    "last_used": e.last_used,
+                    "uses": e.uses,
+                }
+                for e in self._entries
+            ],
+        }
+
+    def load_dict(self, data: dict) -> None:
+        """Replace this cache's contents from a dict produced by to_dict()."""
+        self._entries = []
+        self._exact = {}
+        for d in data.get("entries", []):
+            entry = Entry(d["prompt"], d["vector"], d["response"],
+                          d["created"], d.get("last_used", d["created"]), d.get("uses", 0))
+            self._entries.append(entry)
+            self._exact[normalize(entry.prompt)] = entry
+
+    def save(self, path: str) -> None:
+        """Persist the cache to a JSON file so it survives restarts."""
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(self.to_dict(), fh)
+
+    @classmethod
+    def load(cls, path: str, embedder=None) -> "SemanticCache":
+        """Load a cache previously written with save()."""
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        cache = cls(embedder=embedder, threshold=data.get("threshold", 0.83),
+                    max_size=data.get("max_size", 512), ttl=data.get("ttl"))
+        cache.load_dict(data)
+        return cache
 
     def __len__(self) -> int:
         return len(self._entries)
