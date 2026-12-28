@@ -101,3 +101,13 @@ def test_persistence_roundtrip(tmp_path):
     assert loaded.get("What is your refund policy?") == "30 days."
     # semantic hit still works after reload
     assert loaded.lookup("Tell me the refund policy").response == "30 days."
+
+
+def test_clear_empties_cache():
+    c = SemanticCache()
+    c.set("What is your refund policy?", "30 days.")
+    assert len(c) == 1
+    c.clear()
+    assert len(c) == 0
+    assert c.get("What is your refund policy?") is None
+    assert c.stats.hits == 0 and c.stats.misses == 1

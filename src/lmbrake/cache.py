@@ -188,5 +188,12 @@ class SemanticCache:
         cache.load_dict(data)
         return cache
 
+    def clear(self, reset_stats: bool = True) -> None:
+        """Empty the cache. Keeps the config (threshold, ttl, max_size)."""
+        self._entries = []
+        self._exact = {}
+        if reset_stats:
+            self.stats = Stats()
+
     def __len__(self) -> int:
         return len(self._entries)
